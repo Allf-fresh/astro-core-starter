@@ -1,0 +1,40 @@
+---
+/**
+ * Reusable CTA block for non-blog pages.
+ * Adds a conversion path on every content page.
+ */
+import { site } from '../site.config';
+
+interface Props {
+  heading?: string;
+  body?: string;
+  buttonText?: string;
+  buttonHref?: string;
+  subtext?: string;
+  class?: string;
+}
+
+const {
+  heading = 'Ready to Get Started?',
+  body = site.description,
+  buttonText = site.cta.text,
+  buttonHref = site.cta.href,
+  subtext = site.cta.subtext,
+  class: className = '',
+} = Astro.props;
+---
+
+<section class={`rounded-2xl bg-gradient-to-br from-lime-500/10 via-dark-900 to-dark-900 border border-lime-500/20 p-8 md:p-10 text-center ${className}`}>
+  <h2 class="text-2xl font-bold text-white mb-3">{heading}</h2>
+  <p class="text-dark-300 mb-6 max-w-lg mx-auto">{body}</p>
+  <a
+    href={buttonHref}
+    class="inline-flex items-center gap-2 px-8 py-3.5 rounded-lg bg-lime-500 hover:bg-lime-400 text-dark-950 font-bold text-lg transition"
+  >
+    {buttonText}
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+  </a>
+  {subtext && (
+    <p class="text-dark-500 text-sm mt-4">{subtext}</p>
+  )}
+</section>

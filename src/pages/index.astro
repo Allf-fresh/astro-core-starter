@@ -1,0 +1,108 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site.config';
+import { getPublishedContent } from '../lib/supabase';
+
+const recentPosts = await getPublishedContent('blog').then(p => p.slice(0, 6));
+---
+
+<Base
+  title={`${site.tagline} | ${site.name}`}
+  description={site.description}
+>
+  <!-- Hero -->
+  <section class="relative py-24 sm:py-32 overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-lime-500/5 via-transparent to-transparent pointer-events-none" aria-hidden="true" />
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative">
+      <div class="mx-auto max-w-3xl text-center">
+        <h1 class="text-5xl font-extrabold tracking-tight text-white sm:text-6xl lg:text-7xl">
+          {site.tagline.split(' ').map((word, i) => (
+            i === 0
+              ? <span class="text-lime-400">{word} </span>
+              : <span>{word} </span>
+          ))}
+        </h1>
+        <p class="mt-6 text-xl text-dark-300 max-w-2xl mx-auto leading-relaxed">
+          {site.description}
+        </p>
+        <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a
+            href={site.cta.href}
+            class="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-lime-500 hover:bg-lime-400 text-dark-950 font-bold text-lg transition"
+          >
+            {site.cta.text}
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </a>
+          <a
+            href="/blog"
+            class="inline-flex items-center gap-2 px-8 py-4 rounded-xl border border-dark-700 hover:border-lime-500/50 text-dark-200 hover:text-lime-400 font-semibold text-lg transition"
+          >
+            Read the Blog
+          </a>
+        </div>
+        {site.cta.subtext && (
+          <p class="mt-4 text-dark-500 text-sm">{site.cta.subtext}</p>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Recent Blog Posts (graceful empty state if no DB) -->
+  {recentPosts.length > 0 && (
+    <section class="py-16 border-t border-dark-800">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between mb-10">
+          <h2 class="text-2xl font-bold text-white">Latest from the Blog</h2>
+          <a href="/blog" class="text-sm text-lime-400 hover:text-lime-300 transition font-medium">
+            View all →
+          </a>
+        </div>
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {recentPosts.map((post) => (
+            <a
+              href={post.category ? `/blog/${post.category}/${post.slug}` : `/blog/${post.slug}`}
+              class="group rounded-xl border border-dark-800 bg-dark-900/50 p-6 transition-all hover:border-dark-700"
+            >
+              {post.category && (
+                <span class="text-xs font-semibold uppercase text-lime-400 tracking-wider">
+                  {post.category}
+                </span>
+              )}
+              <h3 class="mt-2 font-semibold text-white group-hover:text-lime-400 transition leading-snug">
+                {post.title}
+              </h3>
+              {post.meta_description && (
+                <p class="mt-2 text-sm text-dark-400 line-clamp-2">{post.meta_description}</p>
+              )}
+              {post.publish_date && (
+                <time class="mt-4 block text-xs text-dark-500" datetime={post.publish_date}>
+                  {new Date(post.publish_date).toLocaleDateString('en-US', {
+                    year: 'numeric', month: 'short', day: 'numeric',
+                  })}
+                </time>
+              )}
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- Empty state when no Supabase content -->
+  {recentPosts.length === 0 && (
+    <section class="py-16 border-t border-dark-800">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+        <h2 class="text-2xl font-bold text-white mb-4">Start Publishing</h2>
+        <p class="text-dark-400 max-w-md mx-auto">
+          Connect your Supabase project and add content to the <code class="text-lime-400">content</code> table
+          to display blog posts here.
+        </p>
+        <a href="/blog" class="mt-6 inline-flex items-center gap-2 text-lime-400 hover:text-lime-300 transition font-medium">
+          Go to Blog →
+        </a>
+      </div>
+    </section>
+  )}
+</Base>

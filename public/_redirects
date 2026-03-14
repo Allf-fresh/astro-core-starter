@@ -1,0 +1,3 @@
+# Redirect rules for Cloudflare Pages
+# Format: /old-path  /new-path  301
+# Example: /old-blog  /blog  301
